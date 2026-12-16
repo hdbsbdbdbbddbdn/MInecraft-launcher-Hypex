@@ -1,0 +1,59 @@
+{
+  "name": "hypex-minecraft-launcher",
+  "version": "0.1.1",
+  "description": "Hypex - ein eigener Minecraft Java Launcher mit PvP-Profilen und Modrinth-Integration",
+  "author": "Hypex",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "electron .",
+    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "eml-lib": "2.7.4"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.hypex.launcher",
+    "productName": "Hypex Launcher",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/hypex.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "win": {
+      "icon": "assets/hypex.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Hypex-Launcher-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hypex Launcher",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
