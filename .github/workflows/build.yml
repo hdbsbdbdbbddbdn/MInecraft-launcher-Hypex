@@ -28,7 +28,7 @@ jobs:
         run: npm install
 
       - name: Launcher erstellen
-        run: npm run dist
+        run: npm run dist -- --publish never
 
       - name: EXE veröffentlichen
         uses: actions/upload-artifact@v4
