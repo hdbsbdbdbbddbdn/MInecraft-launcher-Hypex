@@ -1,96 +1,74 @@
-# Hypex Minecraft Launcher
+# Hypex Launcher 0.3.1
 
-**Version 0.1.1 · Windows x64 · Entwicklungsfassung**
+Windows-Minecraft-Java-Launcher auf Basis von Electron.
 
-Hypex ist ein unabhängiger Launcher für Minecraft Java Edition mit Profilen, Fabric und Modrinth-Modsuche. Das Projekt verwendet Electron als Desktop-Hülle und EML Lib für Anmeldung und Minecraft-Start.
+## Enthaltene Funktionen
 
-> Hypex ist kein offizielles Produkt von Mojang Studios oder Microsoft. Minecraft wird nicht mitgeliefert. Zum Spielen ist ein gültiges Minecraft-Java-Konto erforderlich.
+- Microsoft-Anmeldung über das Auth-Fenster der verwendeten Launcher-Bibliothek.
+- Minecraft-Instanzen mit eigenem Namen, Minecraft-Version und Vanilla-/Fabric-Auswahl.
+- Speicherung der Instanzen und Einstellungen im lokalen Hypex-Benutzerordner.
+- Modrinth-Suche für Fabric-Mods, Ressourcenpakete und Shader.
+- Download und Verwaltung von `.jar`-Mods sowie `.zip`-Ressourcenpaketen und Shaderpacks.
+- Import eigener Dateien über einen Windows-Dateiauswahldialog.
+- Automatische Update-Prüfung in installierten Windows-Versionen. Updates werden heruntergeladen; nach dem Download werden die Release-Notizen angezeigt. Die Installation erfolgt beim Neustart oder beim nächsten Beenden von Hypex.
 
-## Du möchtest nur Hypex benutzen?
+## Aktuelle Grenzen dieser Version
 
-Du brauchst Node.js **nicht**, um eine fertige Hypex-Setup-Datei auszuführen. Der Installer muss zuerst einmal gebaut werden. Das geht entweder lokal mit Node.js oder ohne Node.js auf deinem PC über GitHub Actions.
+- Als Client-Loader werden derzeit Vanilla und Fabric unterstützt. Forge, NeoForge und Quilt sind noch nicht integriert.
+- Mods aus Modrinth werden in dieser Version für Fabric-Instanzen gesucht. Ressourcenpakete und Shader können unabhängig vom Loader hinzugefügt werden.
+- Paper ist eine Minecraft-Server-Software und kein Client-Modloader. Eine Paper-Serververwaltung ist deshalb eine separate spätere Funktion.
+- Für Shaderpacks wird im Spiel ein passender Grafik-Loader wie Iris benötigt. Hypex installiert Iris in dieser Version nicht automatisch.
+- Das Update-System unterstützt Windows-Installer (NSIS) und öffentliche GitHub-Releases.
 
-**Der einfache Weg ohne Node.js:** Folge der Datei [`BUILD_WITH_GITHUB.md`](BUILD_WITH_GITHUB.md). GitHub baut den Windows-Installer auf einem eigenen Windows-Rechner und stellt ihn anschließend als Download bereit.
+## Lokal starten
 
-## Voraussetzungen für den fertigen Launcher
+Voraussetzung für Entwickler: Node.js 22 und npm.
 
-- Windows 10 oder Windows 11 (64 Bit)
-- Internetverbindung für Microsoft-Anmeldung, Minecraft-Dateien, Java, Fabric und Modrinth
-- Ein gültiges Minecraft-Java-Konto
-
-## Funktionen in dieser Fassung
-
-- Minecraft-Versionen aus dem offiziellen Mojang-Versionsmanifest
-- Microsoft-Anmeldung über EML Lib
-- Verschlüsselte lokale Kontoablage über Electron `safeStorage`, sofern Windows sichere Speicherung anbietet
-- Getrennte PvP-, SMP- und eigene Profile
-- Vanilla und Fabric
-- Automatischer Java-Download über EML Lib
-- RAM-Limit und drei Themes
-- Modrinth-Suche für Fabric-Mods passend zur Minecraft-Version
-- Download erforderlicher Mod-Abhängigkeiten
-- Installierte Mods anzeigen und entfernen
-- Hypex-Appsymbol und Windows-Installer-Konfiguration
-
-## Windows-Installer ohne Node.js auf deinem PC bauen
-
-1. Erstelle ein GitHub-Repository und lade den Inhalt dieses Projektordners hoch.
-2. Achte darauf, dass der versteckte Ordner `.github` mit hochgeladen wird.
-3. Nach dem Hochladen startet der Workflow **Build Hypex for Windows** automatisch.
-4. Öffne im Repository den Reiter **Actions**.
-5. Öffne den neuesten erfolgreichen Workflow-Lauf.
-6. Lade im Bereich **Artifacts** die Datei `Hypex-Launcher-Windows-Setup` herunter und entpacke sie.
-7. Starte die darin enthaltene `Hypex-Launcher-Setup-0.1.1-x64.exe`.
-
-Eine bebilderte Schritt-für-Schritt-Anleitung steht in [`BUILD_WITH_GITHUB.md`](BUILD_WITH_GITHUB.md).
-
-## Lokaler Start oder lokaler Build (optional)
-
-Nur wenn du selbst am Quellcode arbeiten oder den Installer lokal erstellen möchtest, brauchst du Node.js (Version 24 wird für den Build-Workflow verwendet).
-
-Entwicklungsstart:
-
-```powershell
+```bash
 npm install
+npm run check
 npm run dev
 ```
 
-Syntaxprüfung:
+## Windows-Installer über GitHub Actions erstellen
 
-```powershell
-npm run check
-```
+1. Lade den Inhalt dieses Projektordners in das Root-Verzeichnis deines GitHub-Repositories hoch. Nicht nur die ZIP-Datei hochladen.
+2. Öffne den Tab **Actions** und starte **Build Hypex Launcher** mit **Run workflow**.
+3. Ein manueller Lauf erstellt einen Test-Build. Die Dateien stehen anschließend unter **Artifacts** als `Hypex-Launcher-Windows` bereit.
 
-Windows-Installer erstellen:
+## Eine veröffentlichte Version mit Auto-Updates bereitstellen
 
-```powershell
-npm install
-npm run dist
-```
+1. Erhöhe in `package.json` die Versionsnummer, z. B. von `0.3.1` auf `0.3.2`.
+2. Übertrage die geänderten Dateien in das GitHub-Repository.
+3. Öffne **Releases** und erstelle eine neue Veröffentlichung mit passendem Tag, z. B. `v0.2.1`.
+4. Klicke **Publish release**. Dadurch startet der Release-Workflow.
+5. Der Workflow erstellt den Windows-Installer und veröffentlicht die vom Update-System benötigten Dateien einschließlich `latest.yml` als Release-Anhänge.
 
-Der Installer liegt anschließend im Ordner `release`.
+Der Workflow verwendet dafür das kurzlebige `GITHUB_TOKEN` von GitHub Actions. Es wird kein persönlicher Token im Launcher gespeichert.
 
-## Datenspeicherung
+Wichtig: Das erste Release mit diesem Update-System kann von einer zuvor installierten Version 0.1.1 noch nicht automatisch erkannt werden, da diese alte Version noch keinen Update-Code enthält. Für bestehende Nutzer muss Version 0.3.0 zunächst einmal manuell installiert werden. Ab dann können spätere Releases automatisch erkannt werden.
 
-Einstellungen und Profilnamen liegen im Electron-Ordner `userData`. Das Microsoft-Konto wird als `account.bin` über `safeStorage` verschlüsselt gespeichert, wenn die sichere Speicherung verfügbar ist. Minecraft-Profile liegen im Benutzerverzeichnis unter `.HypexLauncher`.
+## Sicherheits- und Kompatibilitätshinweise
 
-## Vor einer öffentlichen Veröffentlichung
+- Dateien werden in der ausgewählten Instanz in die passenden Ordner `mods`, `resourcepacks` oder `shaderpacks` kopiert.
+- Zulässige Upload-Dateien: `.jar` für Mods sowie `.zip` für Ressourcenpakete und Shaderpacks.
+- Die Dateigröße wird auf 500 MB begrenzt.
+- Modrinth-Dateien werden nur von `https://cdn.modrinth.com` geladen.
+- Der Launcher ist ein unabhängiges Community-Projekt und steht nicht in Verbindung mit Mojang oder Microsoft.
 
-- Die App muss auf echten Windows-PCs und mit verschiedenen Minecraft-Versionen und Fabric-Modkombinationen getestet werden.
-- Microsoft-Token-Aktualisierung und Abmeldung müssen praktisch getestet werden.
-- Der GitHub-Actions-Build ist vorbereitet, aber ein erfolgreicher Installer-Build wurde in dieser Umgebung noch nicht ausgeführt.
-- Für die Veröffentlichung müssen Datenschutz, Lizenztexte, Support, Signierung der Windows-App und die jeweils geltenden Nutzungsbedingungen geprüft werden.
-- Mod-Dateien sollten vor der Installation auf Kompatibilität, Berechtigungen und Projektlizenz geprüft werden.
-- Bei einer kommerziellen Nutzung müssen deine Eltern bei Verträgen, Konten und geschäftlichen Schritten eingebunden werden.
 
-## Technische Dokumentation
+## Skin-Studio (0.3.0)
+- Suche nach Minecraft-Spielernamen und lade deren aktuellen Skin aus den Mojang-Profilinformationen.
+- Importiere eine PNG-Datei, bemale einzelne Pixel im 64×64-Raster, nutze den Radierer und exportiere den Skin als PNG.
+- Zum Übernehmen öffnet Hypex die offizielle Minecraft-Skin-Seite. Die Kontoänderung wird dort vom Nutzer bestätigt.
+- Hinweis: Der Editor bearbeitet die 64×64-Skin-Textur. Eine drehbare 3D-Vorschau und direkter Skin-Upload über Microsoft-Konto sind in dieser Version noch nicht enthalten.
 
-- EML Lib: https://github.com/Electron-Minecraft-Launcher/EML-Lib
-- EML MicrosoftAuth: https://emlproject.com/docs/v2/eml-lib-and-launcher/api-reference/microsoftauth
-- EML Launcher: https://emlproject.com/docs/v2/eml-lib-and-launcher/api-reference/launcher
-- Mojang Version Manifest: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
-- Fabric Meta: https://meta.fabricmc.net/
-- Modrinth API: https://docs.modrinth.com/
-- electron-builder Windows / NSIS: https://www.electron.build/v26/docs/nsis/
 
-EML Lib ist laut Projekt unter MIT lizenziert. Die EML-Projektseite stellt klar, dass sie nicht mit Mojang Studios, Microsoft oder OpenJS verbunden ist.
+## Hypex 0.3.1 – Admin-Center und Online-Anzeige
+
+- Admin-Center wird für ein angemeldetes Minecraft-Konto angezeigt, dessen verifizierter Name mit einem kleingeschriebenen `j` beginnt.
+- Im Admin-Center können lokale Rollen (Spieler, Creator, Supporter, Admin) vergeben und wieder entfernt werden. Diese Rollen werden aktuell nur auf dem jeweiligen PC gespeichert.
+- Oben rechts gibt es eine Live-Online-Anzeige. Für eine gemeinsame Zahl muss der Präsenz-Server aus `presence-server/` auf einem HTTPS-fähigen Node-Host betrieben werden. Alle Launcher müssen dieselbe Server-Adresse in den Einstellungen verwenden.
+- Die Online-Zahl zählt aktive Hypex-Launcher-Installationen mit Heartbeat, nicht Minecraft-Spieler auf Servern.
+
+**Hinweis zur Alpha:** Die kleingeschriebene-j-Regel ist die gewünschte vorläufige Admin-Regel. Vor einem öffentlichen Creator-/Rechtesystem sollte die Berechtigung serverseitig an eine festgelegte Minecraft-UUID gebunden werden; der Präfix allein ist keine sichere dauerhafte Identität. Rollen und Freigaben sind noch nicht cloud-synchronisiert.

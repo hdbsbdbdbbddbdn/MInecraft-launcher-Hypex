@@ -1,7 +1,7 @@
 {
   "name": "hypex-minecraft-launcher",
-  "version": "0.1.1",
-  "description": "Hypex - ein eigener Minecraft Java Launcher mit PvP-Profilen und Modrinth-Integration",
+  "version": "0.3.1",
+  "description": "Hypex - Minecraft Java Launcher mit Skin-Studio, Admin-Center, Online-Status, Instanzen und Modrinth-Integration",
   "author": "Hypex",
   "license": "UNLICENSED",
   "type": "module",
@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "electron .",
     "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "presence:dev": "node presence-server/server.mjs"
   },
   "dependencies": {
+    "electron-updater": "6.8.12",
     "eml-lib": "2.7.4"
   },
   "devDependencies": {
@@ -54,6 +56,15 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Hypex Launcher",
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hdbsbdbdbbddbdn",
+        "repo": "MInecraft-launcher-Hypex",
+        "releaseType": "release"
+      }
+    ],
+    "electronUpdaterCompatibility": ">=6"
   }
 }
